@@ -1,5 +1,3 @@
-// 悪い例: 1つのクラスに責務が多すぎる(God Object)
-
 export class ApplicationManager {
   // ユーザー管理関連
   private users: any[] = [];
@@ -65,7 +63,9 @@ export class ApplicationManager {
   }
 
   authenticateUser(email: string, password: string) {
-    const user = this.users.find((u) => u.email === email && u.password === password);
+    const user = this.users.find(
+      (u) => u.email === email && u.password === password
+    );
     if (user) {
       this.currentUser = user;
       this.userSessions.set(user.id, { loginTime: new Date() });
@@ -126,10 +126,10 @@ export class ApplicationManager {
       id: this.orders.length + 1,
       ...orderData,
       createdAt: new Date(),
-      status: 'pending',
+      status: "pending",
     };
     this.orders.push(order);
-    this.orderStatuses.set(order.id, 'pending');
+    this.orderStatuses.set(order.id, "pending");
 
     // 在庫を減らす
     for (const item of orderData.items) {
@@ -150,7 +150,7 @@ export class ApplicationManager {
   cancelOrder(orderId: number) {
     const order = this.orders.find((o) => o.id === orderId);
     if (order) {
-      order.status = 'cancelled';
+      order.status = "cancelled";
       // 在庫を戻す
       for (const item of order.items) {
         this.updateInventory(item.productId, item.quantity);
@@ -171,7 +171,7 @@ export class ApplicationManager {
   processPayment(orderId: number, paymentData: any) {
     const order = this.getOrderById(orderId);
     if (!order) {
-      return { success: false, message: '注文が見つかりません' };
+      return { success: false, message: "注文が見つかりません" };
     }
 
     const transaction = {
@@ -183,7 +183,7 @@ export class ApplicationManager {
     };
 
     this.transactions.push(transaction);
-    this.updateOrderStatus(orderId, 'paid');
+    this.updateOrderStatus(orderId, "paid");
 
     return { success: true, transaction };
   }
@@ -191,7 +191,7 @@ export class ApplicationManager {
   refundPayment(transactionId: number, reason: string) {
     const transaction = this.transactions.find((t) => t.id === transactionId);
     if (!transaction) {
-      return { success: false, message: '取引が見つかりません' };
+      return { success: false, message: "取引が見つかりません" };
     }
 
     const refund = {
@@ -203,7 +203,7 @@ export class ApplicationManager {
     };
 
     this.refunds.push(refund);
-    this.updateOrderStatus(transaction.orderId, 'refunded');
+    this.updateOrderStatus(transaction.orderId, "refunded");
 
     return { success: true, refund };
   }
@@ -241,7 +241,9 @@ export class ApplicationManager {
   }
 
   markNotificationAsRead(notificationId: number) {
-    const notification = this.notifications.find((n) => n.id === notificationId);
+    const notification = this.notifications.find(
+      (n) => n.id === notificationId
+    );
     if (notification) {
       notification.isRead = true;
     }
@@ -255,7 +257,10 @@ export class ApplicationManager {
       return orderDate >= startDate && orderDate <= endDate;
     });
 
-    const totalSales = ordersInRange.reduce((sum, order) => sum + order.totalAmount, 0);
+    const totalSales = ordersInRange.reduce(
+      (sum, order) => sum + order.totalAmount,
+      0
+    );
     const report = {
       startDate: startDate,
       endDate: endDate,
@@ -275,7 +280,10 @@ export class ApplicationManager {
       newUsersThisMonth: this.users.filter((u) => {
         const created = new Date(u.createdAt);
         const now = new Date();
-        return created.getMonth() === now.getMonth() && created.getFullYear() === now.getFullYear();
+        return (
+          created.getMonth() === now.getMonth() &&
+          created.getFullYear() === now.getFullYear()
+        );
       }).length,
       generatedAt: new Date(),
     };
@@ -292,7 +300,8 @@ export class ApplicationManager {
         productId: product.id,
         productName: product.name,
         currentStock: stock,
-        status: stock === 0 ? 'out_of_stock' : stock < 10 ? 'low_stock' : 'in_stock',
+        status:
+          stock === 0 ? "out_of_stock" : stock < 10 ? "low_stock" : "in_stock",
       });
     });
 

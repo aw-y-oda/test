@@ -1,5 +1,3 @@
-// 悪い例: 1つの関数が長すぎる、責務が多すぎる
-
 export interface OrderRequest {
   customerId: number;
   customerName: string;
@@ -25,71 +23,82 @@ export interface OrderResponse {
 }
 
 export class OrderService {
-  // 悪い例: 1つの関数が100行以上、複数の責務を持つ
-  async processOrder(request: OrderRequest): Promise<OrderResponse | { error: string }> {
-    // バリデーション
-    if (!request.customerName || request.customerName.trim() === '') {
-      return { error: '顧客名を入力してください' };
+  async processOrder(
+    request: OrderRequest
+  ): Promise<OrderResponse | { error: string }> {
+    if (!request.customerName || request.customerName.trim() === "") {
+      return { error: "顧客名を入力してください" };
     }
     if (request.customerName.length < 2) {
-      return { error: '顧客名は2文字以上で入力してください' };
+      return { error: "顧客名は2文字以上で入力してください" };
     }
     if (request.customerName.length > 50) {
-      return { error: '顧客名は50文字以内で入力してください' };
+      return { error: "顧客名は50文字以内で入力してください" };
     }
-    if (!request.customerEmail || request.customerEmail.trim() === '') {
-      return { error: 'メールアドレスを入力してください' };
+    if (!request.customerEmail || request.customerEmail.trim() === "") {
+      return { error: "メールアドレスを入力してください" };
     }
-    if (!request.customerEmail.includes('@')) {
-      return { error: '正しいメールアドレスを入力してください' };
+    if (!request.customerEmail.includes("@")) {
+      return { error: "正しいメールアドレスを入力してください" };
     }
-    if (!request.customerEmail.includes('.')) {
-      return { error: '正しいメールアドレスを入力してください' };
+    if (!request.customerEmail.includes(".")) {
+      return { error: "正しいメールアドレスを入力してください" };
     }
-    if (!request.customerPhone || request.customerPhone.trim() === '') {
-      return { error: '電話番号を入力してください' };
+    if (!request.customerPhone || request.customerPhone.trim() === "") {
+      return { error: "電話番号を入力してください" };
     }
     if (request.customerPhone.length < 10) {
-      return { error: '正しい電話番号を入力してください' };
+      return { error: "正しい電話番号を入力してください" };
     }
-    if (!request.shippingAddress || request.shippingAddress.trim() === '') {
-      return { error: '配送先住所を入力してください' };
+    if (!request.shippingAddress || request.shippingAddress.trim() === "") {
+      return { error: "配送先住所を入力してください" };
     }
     if (request.shippingAddress.length < 5) {
-      return { error: '配送先住所を正しく入力してください' };
+      return { error: "配送先住所を正しく入力してください" };
     }
-    if (!request.shippingPostalCode || request.shippingPostalCode.trim() === '') {
-      return { error: '郵便番号を入力してください' };
+    if (
+      !request.shippingPostalCode ||
+      request.shippingPostalCode.trim() === ""
+    ) {
+      return { error: "郵便番号を入力してください" };
     }
     if (!/^\d{3}-?\d{4}$/.test(request.shippingPostalCode)) {
-      return { error: '正しい郵便番号を入力してください' };
+      return { error: "正しい郵便番号を入力してください" };
     }
     if (!request.items || request.items.length === 0) {
-      return { error: '商品を選択してください' };
+      return { error: "商品を選択してください" };
     }
     for (let i = 0; i < request.items.length; i++) {
       if (request.items[i].quantity <= 0) {
-        return { error: '商品の数量は1以上で入力してください' };
+        return { error: "商品の数量は1以上で入力してください" };
       }
       if (request.items[i].quantity > 999) {
-        return { error: '商品の数量は999以下で入力してください' };
+        return { error: "商品の数量は999以下で入力してください" };
       }
       if (request.items[i].price <= 0) {
-        return { error: '不正な価格が設定されています' };
+        return { error: "不正な価格が設定されています" };
       }
     }
-    if (!request.paymentMethod || request.paymentMethod.trim() === '') {
-      return { error: '支払い方法を選択してください' };
+    if (!request.paymentMethod || request.paymentMethod.trim() === "") {
+      return { error: "支払い方法を選択してください" };
     }
-    if (!['credit_card', 'bank_transfer', 'cash_on_delivery', 'convenience_store'].includes(request.paymentMethod)) {
-      return { error: '不正な支払い方法です' };
+    if (
+      ![
+        "credit_card",
+        "bank_transfer",
+        "cash_on_delivery",
+        "convenience_store",
+      ].includes(request.paymentMethod)
+    ) {
+      return { error: "不正な支払い方法です" };
     }
 
-    // 在庫確認
     for (let i = 0; i < request.items.length; i++) {
       const product = await this.getProductById(request.items[i].productId);
       if (!product) {
-        return { error: `商品ID ${request.items[i].productId} が見つかりません` };
+        return {
+          error: `商品ID ${request.items[i].productId} が見つかりません`,
+        };
       }
       if (product.stock < request.items[i].quantity) {
         return { error: `商品「${product.name}」の在庫が不足しています` };
@@ -99,38 +108,40 @@ export class OrderService {
       }
     }
 
-    // 価格計算
     let subtotal = 0;
     for (let i = 0; i < request.items.length; i++) {
       subtotal += request.items[i].price * request.items[i].quantity;
     }
 
-    // クーポン適用
     let discountAmount = 0;
     if (request.couponCode) {
       const coupon = await this.getCouponByCode(request.couponCode);
       if (coupon) {
         if (new Date(coupon.expiryDate) < new Date()) {
-          return { error: 'このクーポンは有効期限切れです' };
+          return { error: "このクーポンは有効期限切れです" };
         }
         if (coupon.minOrderAmount && subtotal < coupon.minOrderAmount) {
-          return { error: `このクーポンは${coupon.minOrderAmount}円以上の注文で使用できます` };
+          return {
+            error: `このクーポンは${coupon.minOrderAmount}円以上の注文で使用できます`,
+          };
         }
         if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) {
-          return { error: 'このクーポンは使用上限に達しています' };
+          return { error: "このクーポンは使用上限に達しています" };
         }
-        if (coupon.discountType === 'percentage') {
+        if (coupon.discountType === "percentage") {
           discountAmount = subtotal * (coupon.discountValue / 100);
-          if (coupon.maxDiscountAmount && discountAmount > coupon.maxDiscountAmount) {
+          if (
+            coupon.maxDiscountAmount &&
+            discountAmount > coupon.maxDiscountAmount
+          ) {
             discountAmount = coupon.maxDiscountAmount;
           }
-        } else if (coupon.discountType === 'fixed') {
+        } else if (coupon.discountType === "fixed") {
           discountAmount = coupon.discountValue;
         }
       }
     }
 
-    // 配送料計算
     let shippingFee = 0;
     if (subtotal < 5000) {
       shippingFee = 800;
@@ -140,7 +151,6 @@ export class OrderService {
 
     const finalAmount = subtotal - discountAmount + shippingFee;
 
-    // 顧客情報保存
     await this.saveCustomer({
       id: request.customerId,
       name: request.customerName,
@@ -148,20 +158,18 @@ export class OrderService {
       phone: request.customerPhone,
     });
 
-    // 注文情報保存
     const orderId = await this.saveOrder({
       customerId: request.customerId,
       totalAmount: subtotal,
       discountAmount: discountAmount,
       shippingFee: shippingFee,
       finalAmount: finalAmount,
-      status: 'pending',
+      status: "pending",
       paymentMethod: request.paymentMethod,
       shippingAddress: request.shippingAddress,
       shippingPostalCode: request.shippingPostalCode,
     });
 
-    // 注文明細保存
     for (let i = 0; i < request.items.length; i++) {
       await this.saveOrderItem({
         orderId: orderId,
@@ -171,23 +179,24 @@ export class OrderService {
       });
     }
 
-    // 在庫更新
     for (let i = 0; i < request.items.length; i++) {
-      await this.updateStock(request.items[i].productId, -request.items[i].quantity);
+      await this.updateStock(
+        request.items[i].productId,
+        -request.items[i].quantity
+      );
     }
 
-    // クーポン使用回数更新
     if (request.couponCode) {
       await this.incrementCouponUsage(request.couponCode);
     }
 
-    // メール送信
     await this.sendOrderConfirmationEmail(request.customerEmail, orderId);
 
-    // 配送予定日計算
     const today = new Date();
     const deliveryDate = new Date(today.setDate(today.getDate() + 3));
-    const estimatedDeliveryDate = `${deliveryDate.getFullYear()}-${String(deliveryDate.getMonth() + 1).padStart(2, '0')}-${String(deliveryDate.getDate()).padStart(2, '0')}`;
+    const estimatedDeliveryDate = `${deliveryDate.getFullYear()}-${String(
+      deliveryDate.getMonth() + 1
+    ).padStart(2, "0")}-${String(deliveryDate.getDate()).padStart(2, "0")}`;
 
     return {
       orderId: orderId,
@@ -199,7 +208,7 @@ export class OrderService {
   }
 
   private async getProductById(id: number) {
-    return { id, name: 'Sample Product', stock: 10, isActive: true };
+    return { id, name: "Sample Product", stock: 10, isActive: true };
   }
 
   private async getCouponByCode(code: string) {

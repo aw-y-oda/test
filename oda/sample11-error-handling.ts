@@ -1,11 +1,11 @@
-// 悪い例: エラーハンドリングが不適切
-
 export function parseUserAge(input: string): number {
   const age = parseInt(input);
   return age;
 }
 
-export async function fetchUserData(userId: string): Promise<{ name: string; age: number }> {
+export async function fetchUserData(
+  userId: string
+): Promise<{ name: string; age: number }> {
   const response = await fetch(`/api/users/${userId}`);
   const data = await response.json();
   return data;
@@ -15,22 +15,24 @@ export function divideNumbers(a: number, b: number): number {
   return a / b;
 }
 
-export function processUserInput(input: string): { status: string; value?: number; error?: string } {
+export function processUserInput(input: string): {
+  status: string;
+  value?: number;
+  error?: string;
+} {
   try {
     const num = parseInt(input);
     if (num < 0) {
-      return { status: 'error', error: 'negative' };
+      return { status: "error", error: "negative" };
     }
     if (num > 100) {
-      return { status: 'error', error: 'too large' };
+      return { status: "error", error: "too large" };
     }
-    return { status: 'success', value: num };
+    return { status: "success", value: num };
   } catch (e) {
-    return { status: 'error', error: 'invalid' };
+    return { status: "error", error: "invalid" };
   }
 }
-
-// 良い例: 適切なエラーハンドリング
 
 export function parseUserAgeRefactored(input: string): number {
   const age = parseInt(input, 10);
@@ -46,9 +48,13 @@ export function parseUserAgeRefactored(input: string): number {
   return age;
 }
 
-type FetchUserDataResult = { success: true; data: { name: string; age: number } } | { success: false; error: string };
+type FetchUserDataResult =
+  | { success: true; data: { name: string; age: number } }
+  | { success: false; error: string };
 
-export async function fetchUserDataRefactored(userId: string): Promise<FetchUserDataResult> {
+export async function fetchUserDataRefactored(
+  userId: string
+): Promise<FetchUserDataResult> {
   try {
     const response = await fetch(`/api/users/${userId}`);
 
@@ -61,10 +67,10 @@ export async function fetchUserDataRefactored(userId: string): Promise<FetchUser
 
     const data = await response.json();
 
-    if (!data.name || typeof data.age !== 'number') {
+    if (!data.name || typeof data.age !== "number") {
       return {
         success: false,
-        error: 'ユーザーデータの形式が不正です',
+        error: "ユーザーデータの形式が不正です",
       };
     }
 
@@ -72,18 +78,19 @@ export async function fetchUserDataRefactored(userId: string): Promise<FetchUser
   } catch (error) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : '不明なエラーが発生しました',
+      error:
+        error instanceof Error ? error.message : "不明なエラーが発生しました",
     };
   }
 }
 
 export function divideNumbersRefactored(a: number, b: number): number {
   if (b === 0) {
-    throw new Error('0で割ることはできません');
+    throw new Error("0で割ることはできません");
   }
 
   if (!Number.isFinite(a) || !Number.isFinite(b)) {
-    throw new Error('有限数のみ計算可能です');
+    throw new Error("有限数のみ計算可能です");
   }
 
   return a / b;
@@ -91,7 +98,11 @@ export function divideNumbersRefactored(a: number, b: number): number {
 
 type ProcessResult =
   | { success: true; value: number }
-  | { success: false; errorType: 'PARSE_ERROR' | 'NEGATIVE_VALUE' | 'VALUE_TOO_LARGE'; message: string };
+  | {
+      success: false;
+      errorType: "PARSE_ERROR" | "NEGATIVE_VALUE" | "VALUE_TOO_LARGE";
+      message: string;
+    };
 
 export function processUserInputRefactored(input: string): ProcessResult {
   const num = parseInt(input, 10);
@@ -99,24 +110,24 @@ export function processUserInputRefactored(input: string): ProcessResult {
   if (isNaN(num)) {
     return {
       success: false,
-      errorType: 'PARSE_ERROR',
-      message: '数値として解析できません',
+      errorType: "PARSE_ERROR",
+      message: "数値として解析できません",
     };
   }
 
   if (num < 0) {
     return {
       success: false,
-      errorType: 'NEGATIVE_VALUE',
-      message: '負の値は許可されていません',
+      errorType: "NEGATIVE_VALUE",
+      message: "負の値は許可されていません",
     };
   }
 
   if (num > 100) {
     return {
       success: false,
-      errorType: 'VALUE_TOO_LARGE',
-      message: '値が大きすぎます (最大: 100)',
+      errorType: "VALUE_TOO_LARGE",
+      message: "値が大きすぎます (最大: 100)",
     };
   }
 

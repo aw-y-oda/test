@@ -1,5 +1,3 @@
-// 悪い例: 変数名が短すぎる、意味が不明、マジックナンバー
-
 export class OrderProcessor {
   private d: Date;
   private x: number;
@@ -9,16 +7,14 @@ export class OrderProcessor {
   constructor() {
     this.d = new Date();
     this.x = 0;
-    this.y = '';
+    this.y = "";
     this.z = false;
   }
 
-  // 悪い例: 関数名が何をするのか不明
   f() {
     this.x = this.x + 1;
   }
 
-  // 悪い例: マジックナンバーが散在
   g(p: number) {
     if (p > 100000) {
       return p * 0.1;
@@ -30,7 +26,6 @@ export class OrderProcessor {
     return 0;
   }
 
-  // 悪い例: 意味不明な略語と条件
   chk() {
     if (this.x > 10) {
       this.z = true;
@@ -40,7 +35,6 @@ export class OrderProcessor {
     }
   }
 
-  // 悪い例: any型とマジックナンバー
   calc(data: any) {
     let result = 0;
     if (data.t === 1) {
@@ -53,7 +47,6 @@ export class OrderProcessor {
     return result;
   }
 
-  // 悪い例: フラグ変数が多すぎる
   process(a: number, b: number, c: number) {
     const f1 = a > 100;
     const f2 = b > 200;
@@ -73,7 +66,6 @@ export class OrderProcessor {
   }
 }
 
-// 悪い例: グローバル変数的な使い方
 let cnt = 0;
 let flg = false;
 let tmp: any = null;
