@@ -1,5 +1,3 @@
-// 悪い例: 状態の変更と副作用
-
 type Product = {
   id: string;
   name: string;
@@ -7,7 +5,10 @@ type Product = {
   stock: number;
 };
 
-export function applyDiscount(products: Product[], discountRate: number): Product[] {
+export function applyDiscount(
+  products: Product[],
+  discountRate: number
+): Product[] {
   for (let i = 0; i < products.length; i++) {
     products[i].price = products[i].price * (1 - discountRate);
   }
@@ -18,7 +19,10 @@ export function decreaseStock(product: Product, quantity: number): void {
   product.stock = product.stock - quantity;
 }
 
-export function processOrder(products: Product[], orderItems: { id: string; quantity: number }[]): number {
+export function processOrder(
+  products: Product[],
+  orderItems: { id: string; quantity: number }[]
+): number {
   let total = 0;
 
   for (let i = 0; i < orderItems.length; i++) {
@@ -33,16 +37,20 @@ export function processOrder(products: Product[], orderItems: { id: string; quan
   return total;
 }
 
-// 良い例: イミュータブルな操作
-
-export function applyDiscountRefactored(products: Product[], discountRate: number): Product[] {
+export function applyDiscountRefactored(
+  products: Product[],
+  discountRate: number
+): Product[] {
   return products.map((product) => ({
     ...product,
     price: product.price * (1 - discountRate),
   }));
 }
 
-export function decreaseStockRefactored(product: Product, quantity: number): Product {
+export function decreaseStockRefactored(
+  product: Product,
+  quantity: number
+): Product {
   return {
     ...product,
     stock: product.stock - quantity,
@@ -57,7 +65,7 @@ type OrderResult = {
 
 export function processOrderRefactored(
   products: Product[],
-  orderItems: { id: string; quantity: number }[],
+  orderItems: { id: string; quantity: number }[]
 ): OrderResult {
   const errors: string[] = [];
   let total = 0;

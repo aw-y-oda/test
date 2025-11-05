@@ -1,13 +1,11 @@
-// 悪い例: マジックナンバーとハードコードされた値
-
 export function calculatePrice(quantity: number, customerType: string): number {
   let price = quantity * 1000;
 
-  if (customerType === 'premium') {
+  if (customerType === "premium") {
     price = price * 0.8;
-  } else if (customerType === 'regular') {
+  } else if (customerType === "regular") {
     price = price * 0.9;
-  } else if (customerType === 'new') {
+  } else if (customerType === "new") {
     price = price * 0.95;
   }
 
@@ -23,8 +21,6 @@ export function calculatePrice(quantity: number, customerType: string): number {
 
   return Math.floor(price);
 }
-
-// 良い例: 定数を使用して意味を明確にする
 
 const PRICING = {
   BASE_UNIT_PRICE: 1000,
@@ -43,9 +39,12 @@ const PRICING = {
   },
 } as const;
 
-type CustomerType = 'premium' | 'regular' | 'new';
+type CustomerType = "premium" | "regular" | "new";
 
-export function calculatePriceRefactored(quantity: number, customerType: CustomerType): number {
+export function calculatePriceRefactored(
+  quantity: number,
+  customerType: CustomerType
+): number {
   let price = quantity * PRICING.BASE_UNIT_PRICE;
 
   price = applyCustomerDiscount(price, customerType);
@@ -55,8 +54,14 @@ export function calculatePriceRefactored(quantity: number, customerType: Custome
   return Math.floor(price);
 }
 
-function applyCustomerDiscount(price: number, customerType: CustomerType): number {
-  const discountRate = PRICING.DISCOUNT_RATE[customerType.toUpperCase() as keyof typeof PRICING.DISCOUNT_RATE];
+function applyCustomerDiscount(
+  price: number,
+  customerType: CustomerType
+): number {
+  const discountRate =
+    PRICING.DISCOUNT_RATE[
+      customerType.toUpperCase() as keyof typeof PRICING.DISCOUNT_RATE
+    ];
   return price * discountRate;
 }
 

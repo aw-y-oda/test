@@ -1,10 +1,8 @@
-// 悪い例: ループを使った非効率な配列操作
-
 type Order = {
   id: string;
   customerId: string;
   amount: number;
-  status: 'pending' | 'completed' | 'cancelled';
+  status: "pending" | "completed" | "cancelled";
   createdAt: Date;
 };
 
@@ -19,7 +17,7 @@ export function getTotalAmount(orders: Order[]): number {
 export function getCompletedOrders(orders: Order[]): Order[] {
   const result: Order[] = [];
   for (let i = 0; i < orders.length; i++) {
-    if (orders[i].status === 'completed') {
+    if (orders[i].status === "completed") {
       result.push(orders[i]);
     }
   }
@@ -37,7 +35,7 @@ export function getOrderIds(orders: Order[]): string[] {
 export function getCompletedOrderTotal(orders: Order[]): number {
   let total = 0;
   for (let i = 0; i < orders.length; i++) {
-    if (orders[i].status === 'completed') {
+    if (orders[i].status === "completed") {
       total = total + orders[i].amount;
     }
   }
@@ -62,14 +60,12 @@ export function findOrderById(orders: Order[], id: string): Order | null {
   return null;
 }
 
-// 良い例: 配列メソッドを使った読みやすい操作
-
 export function getTotalAmountRefactored(orders: Order[]): number {
   return orders.reduce((total, order) => total + order.amount, 0);
 }
 
 export function getCompletedOrdersRefactored(orders: Order[]): Order[] {
-  return orders.filter((order) => order.status === 'completed');
+  return orders.filter((order) => order.status === "completed");
 }
 
 export function getOrderIdsRefactored(orders: Order[]): string[] {
@@ -77,18 +73,21 @@ export function getOrderIdsRefactored(orders: Order[]): string[] {
 }
 
 export function getCompletedOrderTotalRefactored(orders: Order[]): number {
-  return orders.filter((order) => order.status === 'completed').reduce((total, order) => total + order.amount, 0);
+  return orders
+    .filter((order) => order.status === "completed")
+    .reduce((total, order) => total + order.amount, 0);
 }
 
 export function hasLargeOrderRefactored(orders: Order[]): boolean {
   return orders.some((order) => order.amount > 100000);
 }
 
-export function findOrderByIdRefactored(orders: Order[], id: string): Order | undefined {
+export function findOrderByIdRefactored(
+  orders: Order[],
+  id: string
+): Order | undefined {
   return orders.find((order) => order.id === id);
 }
-
-// さらに実践的な例
 
 type CustomerOrderSummary = {
   customerId: string;
@@ -120,7 +119,9 @@ export function getCustomerSummaryBad(orders: Order[]): CustomerOrderSummary[] {
   return result;
 }
 
-export function getCustomerSummaryRefactored(orders: Order[]): CustomerOrderSummary[] {
+export function getCustomerSummaryRefactored(
+  orders: Order[]
+): CustomerOrderSummary[] {
   const summaryMap = orders.reduce((map, order) => {
     const existing = map.get(order.customerId);
 

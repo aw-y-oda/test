@@ -1,5 +1,3 @@
-// 悪い例: 重複したコード、DRY原則違反
-
 export interface Product {
   id: number;
   name: string;
@@ -20,7 +18,6 @@ export class ProductService {
   private products: Product[] = [];
   private suppliers: Supplier[] = [];
 
-  // 悪い例: 重複したフィルタリングロジック
   getProductsByName(name: string): Product[] {
     const result: Product[] = [];
     for (let i = 0; i < this.products.length; i++) {
@@ -61,7 +58,6 @@ export class ProductService {
     return result;
   }
 
-  // 悪い例: 重複したソートロジック
   sortProductsByNameAsc(): Product[] {
     const result = [...this.products];
     for (let i = 0; i < result.length; i++) {
@@ -118,64 +114,68 @@ export class ProductService {
     return result;
   }
 
-  // 悪い例: 重複したバリデーションロジック
   validateProductForCreate(product: Product): string | null {
-    if (!product.name || product.name.trim() === '') {
-      return '商品名を入力してください';
+    if (!product.name || product.name.trim() === "") {
+      return "商品名を入力してください";
     }
     if (product.name.length > 100) {
-      return '商品名は100文字以内で入力してください';
+      return "商品名は100文字以内で入力してください";
     }
     if (product.price <= 0) {
-      return '価格は0より大きい値を入力してください';
+      return "価格は0より大きい値を入力してください";
     }
     if (product.price > 10000000) {
-      return '価格は10,000,000以下で入力してください';
+      return "価格は10,000,000以下で入力してください";
     }
-    if (!product.category || product.category.trim() === '') {
-      return 'カテゴリを入力してください';
+    if (!product.category || product.category.trim() === "") {
+      return "カテゴリを入力してください";
     }
     if (product.stock < 0) {
-      return '在庫数は0以上で入力してください';
+      return "在庫数は0以上で入力してください";
     }
     return null;
   }
 
   validateProductForUpdate(product: Product): string | null {
-    if (!product.name || product.name.trim() === '') {
-      return '商品名を入力してください';
+    if (!product.name || product.name.trim() === "") {
+      return "商品名を入力してください";
     }
     if (product.name.length > 100) {
-      return '商品名は100文字以内で入力してください';
+      return "商品名は100文字以内で入力してください";
     }
     if (product.price <= 0) {
-      return '価格は0より大きい値を入力してください';
+      return "価格は0より大きい値を入力してください";
     }
     if (product.price > 10000000) {
-      return '価格は10,000,000以下で入力してください';
+      return "価格は10,000,000以下で入力してください";
     }
-    if (!product.category || product.category.trim() === '') {
-      return 'カテゴリを入力してください';
+    if (!product.category || product.category.trim() === "") {
+      return "カテゴリを入力してください";
     }
     if (product.stock < 0) {
-      return '在庫数は0以上で入力してください';
+      return "在庫数は0以上で入力してください";
     }
     if (product.id <= 0) {
-      return '不正な商品IDです';
+      return "不正な商品IDです";
     }
     return null;
   }
 
-  // 悪い例: 同じようなデータ変換処理
   convertToDisplayFormat1(product: Product): string {
-    return `${product.name} - ¥${product.price.toLocaleString()} (在庫: ${product.stock})`;
+    return `${product.name} - ¥${product.price.toLocaleString()} (在庫: ${
+      product.stock
+    })`;
   }
 
   convertToDisplayFormat2(product: Product): string {
-    return `商品名: ${product.name}\n価格: ¥${product.price.toLocaleString()}\n在庫: ${product.stock}`;
+    return `商品名: ${
+      product.name
+    }\n価格: ¥${product.price.toLocaleString()}\n在庫: ${product.stock}`;
   }
 
   convertToDisplayFormat3(product: Product): string {
-    return `【${product.category}】${product.name} ¥${product.price.toLocaleString()} 在庫数: ${product.stock}`;
+    return `【${product.category}】${
+      product.name
+    } ¥${product.price.toLocaleString()} 在庫数: ${product.stock}`;
   }
 }
