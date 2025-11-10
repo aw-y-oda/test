@@ -212,3 +212,25 @@
  *   - 計算ロジックを別関数に抽出
  *   - マッピングオブジェクトで条件分岐を置き換え
  */
+
+/**
+ * 30. オブジェクトの参照共有による意図しない副作用
+ * - 問題: オブジェクトの参照をコピーしたつもりで、実際には同じオブジェクトを指している。
+ *         ループ内で同じオブジェクトを使い回すため、意図しない上書きが発生する。
+ * - 例: const obj = { value: 0 };
+ *       const copy = obj; // これは参照のコピー（同じオブジェクト）
+ *       copy.value = 1;
+ *       console.log(obj.value); // 1 になってしまう
+ *
+ *       for (let i = 0; i < items.length; i++) {
+ *         const result = baseObject; // 毎回同じオブジェクトを参照
+ *         result.value = items[i];    // 上書きされていく
+ *         list.push(result);          // 全て同じオブジェクトへの参照
+ *       }
+ * - 改善: オブジェクトを明示的にコピーする。または新しいインスタンスを作成する。
+ *   - const copy = { ...obj }; // スプレッド構文でシャローコピー
+ *   - const copy = Object.assign({}, obj); // Object.assignでコピー
+ *   - const copy = structuredClone(obj); // ディープコピー（新しいAPI）
+ *   - const result = new ClassName(); // 毎回新しいインスタンスを作成
+ *   - const result = factory.create(); // ファクトリーメソッドで作成
+ */
